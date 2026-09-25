@@ -16,6 +16,9 @@ use crate::command::display_transaction::DisplayTransaction;
 use crate::command::vault_transaction_execute::VaultTransactionExecute;
 
 use clap::Subcommand;
+use batch::{BatchActivate, BatchAddTransactions, BatchCreate, BatchExecute, BatchReview, BatchVerify};
+
+pub mod batch;
 
 pub mod config_transaction_create;
 pub mod config_transaction_execute;
@@ -37,6 +40,12 @@ pub mod vault_transaction_execute;
 
 #[derive(Subcommand)]
 pub enum Command {
+    BatchCreate(BatchCreate),
+    BatchAddTransactions(BatchAddTransactions),
+    BatchReview(BatchReview),
+    BatchVerify(BatchVerify),
+    BatchActivate(BatchActivate),
+    BatchExecute(BatchExecute),
     ProgramConfigInit(ProgramConfigInit),
     MultisigCreate(MultisigCreate),
     ProposalVote(ProposalVote),

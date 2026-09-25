@@ -5121,6 +5121,7 @@ dependencies = [
 name = "squads-multisig-cli"
 version = "0.1.8"
 dependencies = [
+ "base64 0.22.1",
  "bincode",
  "clap 3.2.25",
  "clap 4.5.53",

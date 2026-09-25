@@ -2,6 +2,8 @@
 
 The following is an overview of commands available to interact with the Squads V4 program via CLI.
 
+For native batches with multiple transactions under one proposal, see [Native Squads batches with a Ledger](BATCH.md).
+
 Overview
 
 1. [Installation](#1-installation)

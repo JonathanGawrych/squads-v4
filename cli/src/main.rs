@@ -18,6 +18,12 @@ async fn main() -> eyre::Result<()> {
 
     match app.command {
         Command::ProgramConfigInit(command) => command.execute().await,
+        Command::BatchCreate(command) => command.execute().await,
+        Command::BatchAddTransactions(command) => command.execute().await,
+        Command::BatchReview(command) => command.execute().await,
+        Command::BatchVerify(command) => command.execute().await,
+        Command::BatchActivate(command) => command.execute().await,
+        Command::BatchExecute(command) => command.execute().await,
         Command::MultisigCreate(command) => command.execute().await,
         Command::ProposalVote(command) => command.execute().await,
         Command::VaultTransactionExecute(command) => command.execute().await,
