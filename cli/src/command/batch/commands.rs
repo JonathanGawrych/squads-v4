@@ -18,7 +18,9 @@ use squads_multisig::{
 
 use super::{
     plan::Plan,
-    rpc::{read_multisig, require_permission, verify_stored, Network, Signing},
+    rpc::{
+        read_multisig, require_permission, verify_stored, verify_stored_until, Network, Signing,
+    },
 };
 
 /// Create a native Batch and its Draft proposal, without adding or activating transactions.
@@ -262,11 +264,13 @@ impl BatchAddTransactions {
                     &format!("Store transaction {index}/{}", plan.messages.len()),
                 )
                 .await?;
-            let (after, _) = verify_stored(&client, &plan).await?;
-            ensure!(
-                after.size == index,
-                "Unexpected stored transaction count after submission"
-            );
+            verify_stored_until(
+                &client,
+                &plan,
+                |after| after.size == index,
+                "stored transaction",
+            )
+            .await?;
         }
     }
 }
@@ -369,11 +373,13 @@ impl BatchExecute {
                     &format!("Execute transaction {index}/{}", plan.messages.len()),
                 )
                 .await?;
-            let (after, _) = verify_stored(&client, &plan).await?;
-            ensure!(
-                after.executed_transaction_index == index,
-                "Unexpected execution index after submission"
-            );
+            verify_stored_until(
+                &client,
+                &plan,
+                |after| after.executed_transaction_index == index,
+                "executed transaction",
+            )
+            .await?;
         }
     }
 }
