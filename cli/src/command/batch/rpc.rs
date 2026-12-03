@@ -138,7 +138,40 @@ pub fn require_permission(
     Ok(())
 }
 
+const READ_ATTEMPTS: u32 = 15;
+const READ_RETRY_DELAY: std::time::Duration = std::time::Duration::from_secs(2);
+
+/// Retries verify_stored_once so a lagging RPC read right after a confirmed write does not abort the run.
 pub async fn verify_stored(client: &RpcClient, plan: &Plan) -> Result<(Batch, Proposal)> {
+    verify_stored_until(client, plan, |_| true, "verified batch").await
+}
+
+/// Reads and verifies the batch until `done` holds, retrying lagging or inconsistent reads.
+pub async fn verify_stored_until(
+    client: &RpcClient,
+    plan: &Plan,
+    done: impl Fn(&Batch) -> bool,
+    expected: &str,
+) -> Result<(Batch, Proposal)> {
+    let mut attempt = 1;
+    loop {
+        match verify_stored_once(client, plan).await {
+            Ok((batch, proposal)) if done(&batch) => return Ok((batch, proposal)),
+            Ok(_) if attempt >= READ_ATTEMPTS => {
+                return Err(eyre!(
+                    "RPC did not show the {expected} after {READ_ATTEMPTS} reads"
+                ))
+            }
+            Err(error) if attempt >= READ_ATTEMPTS => return Err(error),
+            Ok(_) => eprintln!("RPC does not show the {expected} yet; reading again"),
+            Err(error) => eprintln!("Read attempt {attempt} failed ({error}); reading again"),
+        }
+        attempt += 1;
+        std::thread::sleep(READ_RETRY_DELAY);
+    }
+}
+
+async fn verify_stored_once(client: &RpcClient, plan: &Plan) -> Result<(Batch, Proposal)> {
     let batch: Batch = read_account(client, plan.batch_address().0).await?;
     let proposal: Proposal = read_account(client, plan.proposal_address().0).await?;
     ensure!(
